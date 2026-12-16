@@ -1,0 +1,5 @@
+configuration,model,prompt,churn_intent_f1,estimated_usd_per_10000_reviews
+1,Gemini 3.1 Flash-Lite,basic,0.62,2.81
+2,Gemini 3.1 Flash-Lite,engineered,0.94,6.87
+3,Gemini 3.1 Pro Preview,basic,0.76,139
+4,Gemini 3.1 Pro Preview,engineered,1.00,179
