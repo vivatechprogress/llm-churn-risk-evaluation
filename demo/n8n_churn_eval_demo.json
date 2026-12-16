@@ -1,0 +1,70 @@
+{
+  "name": "Churn Intent Evaluation - Synthetic Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "521dc924-ed71-48f4-b330-f79c80b66c41",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fictional inputs and fixed mock predictions; no API requests.\nconst examples = [\n  {\n    \"review\": \"I am deleting this app and will not order again.\",\n    \"label\": true,\n    \"mockPrediction\": true\n  },\n  {\n    \"review\": \"My order arrived late, but I'll try again.\",\n    \"label\": false,\n    \"mockPrediction\": false\n  },\n  {\n    \"review\": \"I am switching to another delivery service.\",\n    \"label\": true,\n    \"mockPrediction\": true\n  },\n  {\n    \"review\": \"Wonderful, another cold meal. Thanks.\",\n    \"label\": false,\n    \"mockPrediction\": true\n  },\n  {\n    \"review\": \"The service was good, but delivery fees felt high.\",\n    \"label\": false,\n    \"mockPrediction\": false\n  },\n  {\n    \"review\": \"I will never use this platform again.\",\n    \"label\": true,\n    \"mockPrediction\": false\n  }\n];\nreturn examples.map(example => ({json: example}));"
+      },
+      "id": "11b5d8cb-b741-492a-82dc-df46245e4031",
+      "name": "Fictional Reviews and Mock Predictions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare binary predictions to human reference labels.\nlet tp = 0, fp = 0, tn = 0, fn = 0;\nfor (const {json: item} of $input.all()) {\n  const {label, mockPrediction: prediction} = item;\n  if (typeof label !== 'boolean' || typeof prediction !== 'boolean') throw new Error('Expected boolean values');\n  if (label && prediction) tp++;\n  else if (!label && prediction) fp++;\n  else if (label && !prediction) fn++;\n  else tn++;\n}\nconst ratio = (n, d) => d ? n / d : 0;\nconst precision = ratio(tp, tp + fp);\nconst recall = ratio(tp, tp + fn);\nconst f1 = ratio(2 * precision * recall, precision + recall);\nreturn [{json: {source: 'synthetic demo, not benchmark', total: tp+fp+tn+fn, tp, fp, tn, fn, precision, recall, f1}}];"
+      },
+      "id": "9faa6af6-0060-4b38-8cb8-b6b8e52b2500",
+      "name": "Evaluate Churn Intent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fictional Reviews and Mock Predictions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fictional Reviews and Mock Predictions": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Churn Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
